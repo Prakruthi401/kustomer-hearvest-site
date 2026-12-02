@@ -67,3 +67,30 @@
     })
     .catch(function () { done('<header><h2>We could not reach the report service</h2><p>Please try again in a few minutes.</p><a class="btn btn-red" href="diagnostic.html">Back to the form</a></header>'); });
 })();
+
+// 3D hero tilt and scroll reveal (no libraries)
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var art = document.querySelector(".hero-art");
+  if (reduce) return;
+  document.documentElement.classList.add("js3d");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    document.querySelectorAll(".sec h2,.sec .sub,.banner,.plan,.feat,.sec.dark>div").forEach(function (n) { io.observe(n); });
+  } else { document.querySelectorAll(".js3d *").forEach(function (n) { n.classList.add("in"); }); }
+  if (!art) return;
+  var hero = document.querySelector(".hero"), active = 0, visible = true, px = 0, py = 0, last = 0;
+  function aim(x, y) { var r = hero.getBoundingClientRect(); px = (x - r.left) / r.width - 0.5; py = (y - r.top) / r.height - 0.5; active = Date.now(); }
+  hero.addEventListener("pointermove", function (e) { aim(e.clientX, e.clientY); }, { passive: true });
+  hero.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(hero);
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (!visible || t - last < 30) return; last = t;
+    var ry, rx;
+    if (Date.now() - active < 2500) { ry = px * 22; rx = -py * 16; }
+    else { ry = 8 * Math.sin(t / 1900); rx = 4 * Math.cos(t / 2400); }
+    art.style.setProperty("--ry", ry.toFixed(2) + "deg"); art.style.setProperty("--rx", rx.toFixed(2) + "deg");
+  }
+  requestAnimationFrame(tick);
+})();
