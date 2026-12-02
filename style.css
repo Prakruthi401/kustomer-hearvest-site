@@ -233,3 +233,10 @@ h2{font-size:clamp(26px,5vw,38px);font-weight:800}
 .r1{display:none}
 @media (min-width:1000px){.r1{display:block}}
 @media (max-width:400px){.hero-art{min-height:540px}}
+
+/* header flows into the hero on the home page */
+.home .top{position:absolute;left:0;right:0;top:0;background:transparent;color:#fff;z-index:10}
+.home .top .logo,.home .top nav a{color:#fff}
+.home .top nav a.pill{background:rgba(255,255,255,.95);color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.home .hero{padding-top:72px}
+@media (min-width:768px){.home .hero{padding-top:80px}}
