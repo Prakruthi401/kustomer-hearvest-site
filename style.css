@@ -202,3 +202,41 @@ h2{font-size:clamp(26px,5vw,38px);font-weight:800}
 .qrimg{width:240px;height:auto;border-radius:14px;border:3px solid var(--red);background:#fff;object-fit:contain}
 .contactline{text-align:center;margin:28px 16px;font-weight:700;color:var(--brown,#4a1a14)}.contactline a{color:var(--red,#8f1d21)}
 .mk{width:38px;height:38px;flex:none;display:block}.logo .nm{line-height:1}@media(max-width:420px){.mk{width:32px;height:32px}}
+
+/* 3D hero and scroll effects: CSS and a few lines of JS, no libraries */
+.hero{background:radial-gradient(circle at 85% 8%,rgba(217,164,65,.45),transparent 42%),radial-gradient(circle at 8% 95%,rgba(255,255,255,.14),transparent 38%),linear-gradient(155deg,var(--red2) 0%,var(--red) 45%,var(--brown) 100%)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.17) 1.5px,transparent 1.6px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 85%);mask-image:linear-gradient(180deg,#000 0,transparent 85%)}
+.hero h1{font-size:clamp(38px,10.5vw,66px);line-height:1.04;letter-spacing:-.02em}
+.hero h1 em{background:linear-gradient(90deg,#ffd77a,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.hero .badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}
+.hero-in{perspective:1000px}
+.hero-art{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.hero-art .card{transform-style:preserve-3d;box-shadow:0 30px 50px rgba(0,0,0,.35),0 2px 0 rgba(255,255,255,.6) inset}
+.c-main{transform:rotate(-3deg) translateZ(20px)}
+.c-quote{transform:rotate(3deg) translateZ(70px)}
+.c-fix{transform:rotate(-2deg) translateZ(110px)}
+.scene3d{position:absolute;right:26px;top:22px;width:64px;height:64px;perspective:420px;pointer-events:none;z-index:2}
+.cube{position:relative;width:48px;height:48px;margin:8px;transform-style:preserve-3d;animation:cubespin 16s linear infinite}
+.cube .f{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--choc);background:linear-gradient(135deg,#ffe19a,var(--gold));border:2px solid rgba(255,255,255,.65);border-radius:10px;box-shadow:inset 0 0 14px rgba(120,60,0,.25)}
+.f1{transform:translateZ(24px)}.f2{transform:rotateY(90deg) translateZ(24px)}.f3{transform:rotateY(180deg) translateZ(24px)}.f4{transform:rotateY(-90deg) translateZ(24px)}.f5{transform:rotateX(90deg) translateZ(24px)}.f6{transform:rotateX(-90deg) translateZ(24px)}
+.ring{position:absolute;border-radius:50%;border:7px solid var(--gold);opacity:.75}
+.r1{width:38px;height:38px;left:-60px;top:52px;animation:ringspin 7s linear infinite}
+.r2{width:22px;height:22px;left:-12px;top:80px;border-color:#fff;animation:ringspin 5s linear infinite reverse}
+@keyframes cubespin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(340deg) rotateY(360deg)}}
+@keyframes ringspin{from{transform:rotateX(70deg) rotateZ(0)}to{transform:rotateX(70deg) rotateZ(360deg)}}
+.js3d .sec h2,.js3d .sec .sub,.js3d .banner,.js3d .plan,.js3d .feat,.js3d .sec.dark>div{opacity:0;transform:perspective(800px) rotateX(16deg) translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js3d .in{opacity:1!important;transform:none!important}
+.js3d .feat:nth-child(2){transition-delay:.08s}.js3d .feat:nth-child(3){transition-delay:.16s}.js3d .feat:nth-child(4){transition-delay:.24s}
+.banner,.plan,.feat{transition:box-shadow .3s}
+@media (min-width:1000px){.scene3d{right:12%;top:60px;width:96px;height:96px;perspective:600px}.cube{width:72px;height:72px}.cube .f{font-size:15px}.f1{transform:translateZ(36px)}.f2{transform:rotateY(90deg) translateZ(36px)}.f3{transform:rotateY(180deg) translateZ(36px)}.f4{transform:rotateY(-90deg) translateZ(36px)}.f5{transform:rotateX(90deg) translateZ(36px)}.f6{transform:rotateX(-90deg) translateZ(36px)}.r1{left:-90px;top:70px}.r2{left:-20px;top:120px}}
+@media (prefers-reduced-motion:reduce){.js3d .sec h2,.js3d .sec .sub,.js3d .banner,.js3d .plan,.js3d .feat,.js3d .sec.dark>div{opacity:1;transform:none;transition:none}.hero-art{transform:none}}
+.r1{display:none}
+@media (min-width:1000px){.r1{display:block}}
+@media (max-width:400px){.hero-art{min-height:540px}}
+
+/* header flows into the hero on the home page */
+.home .top{position:absolute;left:0;right:0;top:0;background:transparent;color:#fff;z-index:10}
+.home .top .logo,.home .top nav a{color:#fff}
+.home .top nav a.pill{background:rgba(255,255,255,.95);color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.home .hero{padding-top:72px}
+@media (min-width:768px){.home .hero{padding-top:80px}}

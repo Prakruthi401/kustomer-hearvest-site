@@ -4,9 +4,15 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   // Step 1: save the form when the user continues
   var form = document.querySelector("form.formcard");
-  var go = form && form.querySelector('a[href="checkout.html"]');
+  var go = document.getElementById("khgo");
   if (go) {
-    go.addEventListener("click", function () {
+    go.addEventListener("click", function (ev) {
+      var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
+      var nm = v("khname"), em = v("khemail"), ph = v("khphone"), idea = v("khidea"), er = document.getElementById("kherr");
+      var msg = !nm ? "Please enter your name." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? "Please enter a valid email." : ph.replace(/\D/g, "").length < 10 ? "Please enter your phone number (at least 10 digits)." : idea.length < 10 ? "Please describe your idea in question 1 (at least 10 characters)." : "";
+      if (msg) { ev.preventDefault(); if (er) er.textContent = msg; return; }
+      var tok = ""; for (var q = 0; q < 12; q++) tok += "abcdefghijkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random() * 32));
+      try { sessionStorage.setItem("kh_pay", JSON.stringify({ txn: "FREE" + tok, email: em, name: nm, phone: ph })); } catch (x) {}
       var sel = form.querySelectorAll("select");
       var areas = form.querySelectorAll("textarea");
       var labels = {};
@@ -21,28 +27,18 @@
       }
       var rest = Object.keys(labels).filter(function (k) { return !/^[1-5]\./.test(k) && !/name|email/i.test(k); }).map(function (k) { return k + ": " + labels[k]; });
       var data = {
-        category: sel[0] ? sel[0].value : "", stage: sel[1] ? sel[1].value : "",
+        name: nm, phone: ph, category: sel[0] ? sel[0].value : "", stage: sel[1] ? sel[1].value : "",
         answers: main, competitors: rest.slice(0, 3).join(" | "), links: rest.slice(3, 5).join(" | "), plan: rest.slice(5).join(" | ")
       };
       try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-    });
-  }
-  // Step 2: pay page
-  var paid = document.getElementById("khpaid");
-  if (paid) {
-    paid.addEventListener("click", function (e) {
-      var t = document.getElementById("khtxn").value.replace(/\s/g, ""), m = document.getElementById("khemail").value.trim(), er = document.getElementById("kherr");
-      var msg = !/^[A-Za-z0-9]{8,30}$/.test(t) ? "Please enter the UPI transaction ID from your payment (8 to 30 letters or numbers)." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? "Please enter a valid email." : "";
-      if (msg) { e.preventDefault(); er.textContent = msg; return; }
-      try { sessionStorage.setItem("kh_pay", JSON.stringify({ txn: t, email: m })); } catch (x) {}
     });
   }
   // Step 3: build the real report
   var rep = document.querySelector("article.report");
   if (!rep) return;
   var raw, pay; try { raw = sessionStorage.getItem(KEY); pay = JSON.parse(sessionStorage.getItem("kh_pay") || "null"); } catch (e) {}
-  if (!raw || !pay) { var hd0 = document.querySelector(".fl-head"); if (hd0) { hd0.querySelector("h1").textContent = "Your report is not ready"; hd0.querySelector("p").textContent = "Please fill the form and pay first."; } rep.innerHTML = '<header><a class="btn btn-red" href="diagnostic.html">Start here</a></header>'; return; }
-  try { var o = JSON.parse(raw); o.txn = pay.txn; o.email = pay.email; raw = JSON.stringify(o); } catch (e) {}
+  if (!raw || !pay) { var hd0 = document.querySelector(".fl-head"); if (hd0) { hd0.querySelector("h1").textContent = "Your report is not ready"; hd0.querySelector("p").textContent = "Please fill the form first."; } rep.innerHTML = '<header><a class="btn btn-red" href="diagnostic.html">Start here</a></header>'; return; }
+  try { var o = JSON.parse(raw); o.txn = pay.txn; o.email = pay.email; o.name = pay.name; o.phone = pay.phone; raw = JSON.stringify(o); } catch (e) {}
   var hd = document.querySelector(".fl-head"); if (hd) { hd.querySelector("h1").textContent = "Your Brand Diagnostic"; hd.querySelector("p").textContent = "Written by AI from your answers. Not checked by a person."; }
   var keep = [rep.querySelector(".reach"), rep.querySelector(".upsell")];
   var box = document.createElement("div");
@@ -52,13 +48,13 @@
   fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: raw })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (x) {
-      if (!x.ok) { done('<header><h2>We could not write your report just now</h2><p>' + esc(x.j.error || "Please try again in a few minutes.") + '</p><a class="btn btn-red" href="checkout.html">Back to payment</a></header>'); return; }
+      if (!x.ok) { done('<header><h2>We could not write your report just now</h2><p>' + esc(x.j.error || "Please try again in a few minutes.") + '</p><a class="btn btn-red" href="diagnostic.html">Back to the form</a></header>'); return; }
       var d = x.j, sc = d.scores || {};
       var names = { product: "Product", brand: "Brand", pricing: "Price", reach: "Reach", trust: "Trust", differentiation: "Stands out" };
       var li = function (a) { return (a || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join(""); };
       var comps = (d.competitors || []).map(function (c) { return '<div class="cmp"><b>' + esc(c.type) + "</b><small>" + esc(c.how_you_stand_out) + "</small></div>"; }).join("");
       done(
-        '<header><span class="eg">AI-written from your answers</span><h2>Your Brand Diagnostic</h2><p class="fine">We will match your payment ID. Keep this page open or save a screenshot.</p></header>' +
+        '<header><span class="eg">AI-written from your answers</span><h2>Your Brand Diagnostic</h2><p class="fine">Keep this page open or save a screenshot.</p></header>' +
         '<div class="verdict"><span class="tag">Verdict</span><p>' + esc(d.verdict) + "</p></div>" +
         '<div class="planbox"><span class="tag">Your actual problem</span><p>' + esc(d.actual_problem) + "</p></div>" +
         '<div class="rwgrid"><div><h3 class="rh">Doing right</h3><ul class="rw good">' + li(d.doing_right) + '</ul></div><div><h3 class="rh">Doing wrong</h3><ul class="rw bad">' + li(d.doing_wrong) + "</ul></div></div>" +
@@ -70,4 +66,31 @@
       );
     })
     .catch(function () { done('<header><h2>We could not reach the report service</h2><p>Please try again in a few minutes.</p><a class="btn btn-red" href="diagnostic.html">Back to the form</a></header>'); });
+})();
+
+// 3D hero tilt and scroll reveal (no libraries)
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var art = document.querySelector(".hero-art");
+  if (reduce) return;
+  document.documentElement.classList.add("js3d");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    document.querySelectorAll(".sec h2,.sec .sub,.banner,.plan,.feat,.sec.dark>div").forEach(function (n) { io.observe(n); });
+  } else { document.querySelectorAll(".js3d *").forEach(function (n) { n.classList.add("in"); }); }
+  if (!art) return;
+  var hero = document.querySelector(".hero"), active = 0, visible = true, px = 0, py = 0, last = 0;
+  function aim(x, y) { var r = hero.getBoundingClientRect(); px = (x - r.left) / r.width - 0.5; py = (y - r.top) / r.height - 0.5; active = Date.now(); }
+  hero.addEventListener("pointermove", function (e) { aim(e.clientX, e.clientY); }, { passive: true });
+  hero.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(hero);
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (!visible || t - last < 30) return; last = t;
+    var ry, rx;
+    if (Date.now() - active < 2500) { ry = px * 22; rx = -py * 16; }
+    else { ry = 8 * Math.sin(t / 1900); rx = 4 * Math.cos(t / 2400); }
+    art.style.setProperty("--ry", ry.toFixed(2) + "deg"); art.style.setProperty("--rx", rx.toFixed(2) + "deg");
+  }
+  requestAnimationFrame(tick);
 })();
